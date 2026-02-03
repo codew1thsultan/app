@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -7,16 +7,81 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
+  Switch,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
+import * as Notifications from 'expo-notifications';
+import * as Device from 'expo-device';
 import { useAuthStore } from '../../stores/authStore';
 import { COLORS } from '../../utils/api';
+
+// Configure notification handler
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: true,
+    shouldSetBadge: true,
+  }),
+});
 
 export default function ProfileScreen() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
+  const { t, i18n } = useTranslation();
+  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+  const [showLanguagePicker, setShowLanguagePicker] = useState(false);
+
+  const languages = [
+    { code: 'en', name: 'English', icon: '🇬🇧' },
+    { code: 'ha', name: 'Hausa', icon: '🇳🇬' },
+    { code: 'yo', name: 'Yoruba', icon: '🇳🇬' },
+    { code: 'ig', name: 'Igbo', icon: '🇳🇬' },
+  ];
+
+  useEffect(() => {
+    checkNotificationPermissions();
+  }, []);
+
+  const checkNotificationPermissions = async () => {
+    const { status } = await Notifications.getPermissionsAsync();
+    setNotificationsEnabled(status === 'granted');
+  };
+
+  const toggleNotifications = async (value: boolean) => {
+    if (value) {
+      // Request permission
+      const { status } = await Notifications.requestPermissionsAsync();
+      if (status === 'granted') {
+        setNotificationsEnabled(true);
+        Alert.alert('Success', 'Notifications enabled! You\'ll receive election updates.');
+        
+        // Schedule a test notification
+        if (Device.isDevice) {
+          await Notifications.scheduleNotificationAsync({
+            content: {
+              title: 'Welcome to THE CANDIDATE!',
+              body: 'You\'ll receive important election updates here.',
+            },
+            trigger: { seconds: 2 },
+          });
+        }
+      } else {
+        Alert.alert('Permission Denied', 'Please enable notifications in your device settings.');
+      }
+    } else {
+      setNotificationsEnabled(false);
+      Alert.alert('Notifications Disabled', 'You won\'t receive election updates.');
+    }
+  };
+
+  const changeLanguage = async (langCode: string) => {
+    await i18n.changeLanguage(langCode);
+    setShowLanguagePicker(false);
+    Alert.alert('Language Changed', `Language set to ${languages.find(l => l.code === langCode)?.name}`);
+  };
 
   const handleLogout = () => {
     Alert.alert(
@@ -35,6 +100,8 @@ export default function ProfileScreen() {
       ]
     );
   };
+
+  const currentLanguage = languages.find(l => l.code === i18n.language) || languages[0];
 
   return (
     <SafeAreaView style={styles.container}>
@@ -94,26 +161,89 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {/* Actions */}
+        {/* Settings */}
         <View style={styles.section}>
-          <TouchableOpacity style={styles.actionButton}>
-            <Ionicons name="settings" size={20} color={COLORS.darkGray} />
-            <Text style={styles.actionButtonText}>Settings</Text>
+          <Text style={styles.sectionTitle}>Settings</Text>
+
+          {/* Language */}
+          <TouchableOpacity 
+            style={styles.actionButton}
+            onPress={() => setShowLanguagePicker(!showLanguagePicker)}
+          >
+            <Ionicons name="language" size={20} color={COLORS.darkGray} />
+            <View style={styles.actionButtonTextContainer}>
+              <Text style={styles.actionButtonText}>Language</Text>
+              <Text style={styles.actionButtonSubtext}>
+                {currentLanguage.icon} {currentLanguage.name}
+              </Text>
+            </View>
             <Ionicons name="chevron-forward" size={20} color={COLORS.gray} />
           </TouchableOpacity>
 
+          {/* Language Picker */}
+          {showLanguagePicker && (
+            <View style={styles.languagePicker}>
+              {languages.map((lang) => (
+                <TouchableOpacity
+                  key={lang.code}
+                  style={[
+                    styles.languageOption,
+                    i18n.language === lang.code && styles.languageOptionActive,
+                  ]}
+                  onPress={() => changeLanguage(lang.code)}
+                >
+                  <Text style={styles.languageIcon}>{lang.icon}</Text>
+                  <Text style={styles.languageName}>{lang.name}</Text>
+                  {i18n.language === lang.code && (
+                    <Ionicons name="checkmark" size={20} color={COLORS.primary} />
+                  )}
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
+
+          {/* Notifications */}
+          <View style={styles.actionButton}>
+            <Ionicons name="notifications" size={20} color={COLORS.darkGray} />
+            <View style={styles.actionButtonTextContainer}>
+              <Text style={styles.actionButtonText}>Push Notifications</Text>
+              <Text style={styles.actionButtonSubtext}>
+                Receive election updates
+              </Text>
+            </View>
+            <Switch
+              value={notificationsEnabled}
+              onValueChange={toggleNotifications}
+              trackColor={{ false: COLORS.lightGray, true: COLORS.primary + '50' }}
+              thumbColor={notificationsEnabled ? COLORS.primary : COLORS.gray}
+            />
+          </View>
+
+          {/* PVC Guide */}
+          <TouchableOpacity 
+            style={styles.actionButton}
+            onPress={() => router.push('/pvc-guide')}
+          >
+            <Ionicons name="card" size={20} color={COLORS.darkGray} />
+            <Text style={styles.actionButtonText}>PVC Registration Guide</Text>
+            <Ionicons name="chevron-forward" size={20} color={COLORS.gray} />
+          </TouchableOpacity>
+
+          {/* Help & Support */}
           <TouchableOpacity style={styles.actionButton}>
             <Ionicons name="help-circle" size={20} color={COLORS.darkGray} />
             <Text style={styles.actionButtonText}>Help & Support</Text>
             <Ionicons name="chevron-forward" size={20} color={COLORS.gray} />
           </TouchableOpacity>
 
+          {/* About */}
           <TouchableOpacity style={styles.actionButton}>
             <Ionicons name="information-circle" size={20} color={COLORS.darkGray} />
             <Text style={styles.actionButtonText}>About</Text>
             <Ionicons name="chevron-forward" size={20} color={COLORS.gray} />
           </TouchableOpacity>
 
+          {/* Logout */}
           <TouchableOpacity
             style={[styles.actionButton, styles.logoutButton]}
             onPress={handleLogout}
