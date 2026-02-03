@@ -79,7 +79,10 @@ export default function HomeScreen() {
               <Text style={styles.pvcCardTitle}>Get Your PVC</Text>
               <Text style={styles.pvcCardSubtitle}>Register to vote in elections</Text>
             </View>
-            <TouchableOpacity style={styles.learnMoreButton}>
+            <TouchableOpacity 
+              style={styles.learnMoreButton}
+              onPress={() => router.push('/pvc-guide')}
+            >
               <Text style={styles.learnMoreText}>Learn</Text>
             </TouchableOpacity>
           </View>
