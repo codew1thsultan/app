@@ -337,10 +337,43 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     gap: 12,
   },
+  actionButtonTextContainer: {
+    flex: 1,
+  },
   actionButtonText: {
     flex: 1,
     fontSize: 16,
     fontWeight: '600',
+    color: COLORS.darkGray,
+  },
+  actionButtonSubtext: {
+    fontSize: 12,
+    color: COLORS.gray,
+    marginTop: 4,
+  },
+  languagePicker: {
+    backgroundColor: COLORS.white,
+    borderRadius: 12,
+    marginBottom: 12,
+    overflow: 'hidden',
+  },
+  languageOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.lightGray,
+    gap: 12,
+  },
+  languageOptionActive: {
+    backgroundColor: COLORS.primary + '10',
+  },
+  languageIcon: {
+    fontSize: 24,
+  },
+  languageName: {
+    flex: 1,
+    fontSize: 16,
     color: COLORS.darkGray,
   },
   logoutButton: {
