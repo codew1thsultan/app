@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useAuthStore } from '../stores/authStore';
+import '../i18n/config';
 
 export default function RootLayout() {
   const router = useRouter();
@@ -34,6 +35,8 @@ export default function RootLayout() {
         <Stack.Screen name="index" />
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="candidate" />
+        <Stack.Screen name="pvc-guide" />
       </Stack>
     </GestureHandlerRootView>
   );
