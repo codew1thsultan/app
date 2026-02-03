@@ -229,6 +229,26 @@ export default function ProfileScreen() {
             <Ionicons name="chevron-forward" size={20} color={COLORS.gray} />
           </TouchableOpacity>
 
+          {/* Political Dictionary */}
+          <TouchableOpacity 
+            style={styles.actionButton}
+            onPress={() => router.push('/political-dictionary')}
+          >
+            <Ionicons name="book" size={20} color={COLORS.darkGray} />
+            <Text style={styles.actionButtonText}>Political Dictionary</Text>
+            <Ionicons name="chevron-forward" size={20} color={COLORS.gray} />
+          </TouchableOpacity>
+
+          {/* Debates */}
+          <TouchableOpacity 
+            style={styles.actionButton}
+            onPress={() => router.push('/debates')}
+          >
+            <Ionicons name="people" size={20} color={COLORS.darkGray} />
+            <Text style={styles.actionButtonText}>Candidate Debates</Text>
+            <Ionicons name="chevron-forward" size={20} color={COLORS.gray} />
+          </TouchableOpacity>
+
           {/* Help & Support */}
           <TouchableOpacity style={styles.actionButton}>
             <Ionicons name="help-circle" size={20} color={COLORS.darkGray} />
