@@ -35,8 +35,10 @@ export default function RootLayout() {
         <Stack.Screen name="index" />
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="candidate" />
+        <Stack.Screen name="candidate/[id]" />
         <Stack.Screen name="pvc-guide" />
+        <Stack.Screen name="political-dictionary" />
+        <Stack.Screen name="debates" />
       </Stack>
     </GestureHandlerRootView>
   );
